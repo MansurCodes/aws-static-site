@@ -1,0 +1,19 @@
+name: Deploy site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::487034299802:role/github-static-site-deploy
+          aws-region: eu-west-2
+      - run: aws s3 sync site/ s3://mansurcode-static-site-2026 --delete
+      - run: aws cloudfront create-invalidation --distribution-id E2TMCGNA43MJV1 --paths "/*"
